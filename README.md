@@ -1,0 +1,42 @@
+# hello-world-rs
+
+A minimal Rust binary that prints `Hello <host name>` using the machine's current hostname. The project is built as a demo for agents to practice Rust fundamentals, cross-compiling, and tooling checks.
+
+## Prerequisites
+- Rust toolchain managed via `rustup`
+- `cargo` package manager (installed with Rustup)
+- Access to the hostname API on your target platform
+
+Run the compatibility script to verify these prerequisites:
+
+```sh
+./scripts/check_env.sh
+```
+
+The script confirms `rustup`, `cargo`, `rustc`, and a set of common targets (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`). Install missing targets with `rustup target add <triple>`.
+
+## Quick Start
+
+```sh
+cargo run
+```
+
+The binary reads the machine hostname, trims whitespace, and prints `Hello <host name>`.
+
+## Testing
+
+```sh
+cargo test --all-targets
+```
+
+Unit tests cover greeting formatting and hostname normalization. Add new tests when extending behavior.
+
+## Cross Builds
+
+To build for a different target once it has been added:
+
+```sh
+cargo build --release --target <triple>
+```
+
+Package binaries under `dist/<triple>/` if you distribute artifacts.
