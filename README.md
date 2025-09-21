@@ -1,55 +1,40 @@
 # hello-world-rs
 
-A minimal Rust binary that prints `Hello <host name>` using the machine's current hostname. The project is built as a demo for agents to practice Rust fundamentals, cross-compiling, and tooling checks. Created collaboratively by VIBE with Codex to showcase agent-guided development workflows.
+A tiny Rust demo that greets the current machine: it prints `Hello <host name>` and exits. Built collaboratively by **VIBE with Codex** to illustrate agent-assisted development, cross-compilation basics, and lightweight automation scripts.
 
-## Prerequisites
-- Rust toolchain managed via `rustup`
-- `cargo` package manager (installed with Rustup)
-- Access to the hostname API on your target platform
+## Highlights
+- Zero-configuration binary: no CLI flags, always reads the system host name.
+- Error-aware: fails fast with a helpful message if the host name cannot be resolved.
+- Portable builds: helper scripts package host and optional cross-target binaries into `dist/`.
+- Automation-first workflow: quick commands for env checks, tests, and releases.
 
-Run the compatibility script to verify these prerequisites:
-
-```sh
-./scripts/check_env.sh
-```
-
-The script confirms `rustup`, `cargo`, `rustc`, and a set of common targets (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`). Install missing targets with `rustup target add <triple>`.
-
-## Quick Start
-
-```sh
-cargo run
-```
-
-The binary reads the machine hostname, trims whitespace, and prints `Hello <host name>`.
-
-## Testing
-
-```sh
-cargo test --all-targets
-```
-
-Unit tests cover greeting formatting and hostname normalization. Add new tests when extending behavior.
+## Getting Started
+1. Install Rust via [`rustup`](https://rustup.rs/).
+2. Clone the repository and move into it.
+3. Verify the toolchain:
+   ```sh
+   ./scripts/check_env.sh
+   ```
+4. Run the demo locally:
+   ```sh
+   cargo run
+   ```
 
 ## Project Scripts
-- `./scripts/check_env.sh` : Verifies Rust tooling and target support.
-- `./scripts/test_all.sh` : Runs `cargo test --all-targets` with any additional flags passed through.
-- `./scripts/build_all.sh` : Builds a release binary for the host target by default; pass `--all-targets` to include common cross targets and copy artifacts into `dist/<triple>/`.
+| Script | Purpose |
+| --- | --- |
+| `./scripts/check_env.sh` | Confirms `rustup`, `cargo`, `rustc`, and common cross targets (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`). |
+| `./scripts/test_all.sh` | Runs `cargo test --all-targets` with any additional flags forwarded. |
+| `./scripts/build_all.sh` | Builds the host binary by default; add `--all-targets` to include the common cross targets and copy artifacts into `dist/<triple>/`. |
 
-```sh
-./scripts/test_all.sh
-./scripts/build_all.sh            # host target only
-./scripts/build_all.sh --all-targets
-```
+## Development Workflow
+- **Format & Lint**: `cargo fmt` and `cargo clippy --all-targets --all-features`
+- **Test**: `./scripts/test_all.sh`
+- **Release Build**: `./scripts/build_all.sh` (host) or `./scripts/build_all.sh --all-targets`
+- **Manual Cross Build**: `cargo build --release --target <triple>`
 
-Ensure the required targets are installed first; missing targets are skipped with a warning.
+## Contributing
+See `AGENTS.md` for repository guidelines covering structure, style, testing, and pull request expectations. Contributions that keep the greeting deterministic and side-effect free are welcome.
 
-## Cross Builds
-
-To build for a specific target manually:
-
-```sh
-cargo build --release --target <triple>
-```
-
-Package binaries under `dist/<triple>/` if you distribute artifacts.
+## License
+Licensed under the MIT License. See `LICENSE` (add one if you intend to redistribute).
