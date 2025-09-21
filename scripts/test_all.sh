@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if ! command -v cargo >/dev/null 2>&1; then
-  echo "cargo is missing. Run ./scripts/check_env.sh to verify your setup." >&2
-  exit 1
-fi
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=./lib/common.sh
+source "$SCRIPT_DIR/lib/common.sh"
 
-if ! command -v rustc >/dev/null 2>&1; then
-  echo "rustc is missing. Run ./scripts/check_env.sh to verify your setup." >&2
+if ! ensure_commands "cargo::rustup component add cargo" "rustc::rustup component add rustc"; then
+  print_fail "Rust toolchain missing. Run ./scripts/check_env.sh to verify your setup."
   exit 1
 fi
 

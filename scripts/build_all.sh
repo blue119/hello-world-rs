@@ -1,39 +1,57 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TARGETS=(
-  "$(rustc -vV | awk -F': ' '/host:/ {print $2}')"
-  "x86_64-unknown-linux-gnu"
-  "aarch64-unknown-linux-gnu"
-)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=./lib/common.sh
+source "$SCRIPT_DIR/lib/common.sh"
 
 main() {
-  if ! command -v rustc >/dev/null 2>&1 || ! command -v cargo >/dev/null 2>&1; then
-    echo "Rust toolchain missing. Run ./scripts/check_env.sh first." >&2
+  if ! ensure_commands "cargo::rustup component add cargo" "rustc::rustup component add rustc"; then
+    print_fail "Rust toolchain missing. Run ./scripts/check_env.sh first."
     exit 1
   fi
 
+  local host_target
+  host_target=$(rustc -vV | awk -F': ' '/host:/ {print $2}')
+
+  local targets=("${host_target}" "x86_64-unknown-linux-gnu" "aarch64-unknown-linux-gnu")
+
   mkdir -p dist
 
-  for target in "${TARGETS[@]}"; do
+  local target
+  for target in "${targets[@]}"; do
     if [[ -z "$target" ]]; then
       continue
     fi
 
-    if rustup target list --installed | grep -qx "$target"; then
-      echo "Building target $target..."
-      cargo build --release --target "$target"
-      bin_path="target/$target/release/hello-world-rs"
-      if [[ -f "$bin_path" ]]; then
-        dest_dir="dist/$target"
-        mkdir -p "$dest_dir"
-        cp "$bin_path" "$dest_dir/"
-        echo "Built artifact copied to $dest_dir/"
-      else
-        echo "Expected binary not found for $target" >&2
+    if ! command_exists rustup || ! rustup target list --installed | grep -qx "$target"; then
+      print_warn "Skipping $target (target not installed)."
+      continue
+    fi
+
+    echo "Building target $target..."
+
+    if [[ "$target" == "aarch64-unknown-linux-gnu" ]]; then
+      local linker
+      linker=${AARCH64_LINKER:-aarch64-linux-gnu-gcc}
+      if ! command_exists "$linker"; then
+        print_warn "Linker $linker not found; install an aarch64 cross toolchain or set AARCH64_LINKER."
+        continue
       fi
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER="$linker" \
+        cargo build --release --target "$target"
     else
-      echo "Skipping $target (target not installed)."
+      cargo build --release --target "$target"
+    fi
+
+    local bin_path="target/$target/release/hello-world-rs"
+    if [[ -f "$bin_path" ]]; then
+      local dest_dir="dist/$target"
+      mkdir -p "$dest_dir"
+      cp "$bin_path" "$dest_dir/"
+      echo "Built artifact copied to $dest_dir/"
+    else
+      print_warn "Expected binary not found for $target"
     fi
   done
 
