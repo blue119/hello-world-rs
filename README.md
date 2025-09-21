@@ -1,6 +1,6 @@
 # hello-world-rs
 
-A minimal Rust binary that prints `Hello <host name>` using the machine's current hostname. The project is built as a demo for agents to practice Rust fundamentals, cross-compiling, and tooling checks.
+A minimal Rust binary that prints `Hello <host name>` using the machine's current hostname. The project is built as a demo for agents to practice Rust fundamentals, cross-compiling, and tooling checks. Created collaboratively by VIBE with Codex to showcase agent-guided development workflows.
 
 ## Prerequisites
 - Rust toolchain managed via `rustup`
