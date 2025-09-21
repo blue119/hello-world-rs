@@ -5,7 +5,39 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=./lib/common.sh
 source "$SCRIPT_DIR/lib/common.sh"
 
+show_usage() {
+  cat <<USAGE
+Usage: $(basename "$0") [--all-targets]
+
+Builds release binaries into dist/<triple>/.
+
+Options:
+  --all-targets   Build for the host plus common cross targets (x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu).
+  -h, --help      Show this help message.
+USAGE
+}
+
 main() {
+  local build_all=false
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --all-targets)
+        build_all=true
+        shift
+        ;;
+      -h|--help)
+        show_usage
+        exit 0
+        ;;
+      *)
+        print_fail "Unknown option: $1"
+        show_usage
+        exit 1
+        ;;
+    esac
+  done
+
   if ! ensure_commands "cargo::rustup component add cargo" "rustc::rustup component add rustc"; then
     print_fail "Rust toolchain missing. Run ./scripts/check_env.sh first."
     exit 1
@@ -14,7 +46,10 @@ main() {
   local host_target
   host_target=$(rustc -vV | awk -F': ' '/host:/ {print $2}')
 
-  local targets=("${host_target}" "x86_64-unknown-linux-gnu" "aarch64-unknown-linux-gnu")
+  local targets=("${host_target}")
+  if [[ "$build_all" == true ]]; then
+    targets+=("x86_64-unknown-linux-gnu" "aarch64-unknown-linux-gnu")
+  fi
 
   mkdir -p dist
 
@@ -24,9 +59,11 @@ main() {
       continue
     fi
 
-    if ! command_exists rustup || ! rustup target list --installed | grep -qx "$target"; then
-      print_warn "Skipping $target (target not installed)."
-      continue
+    if [[ "$target" != "$host_target" ]]; then
+      if ! command_exists rustup || ! rustup target list --installed | grep -qx "$target"; then
+        print_warn "Skipping $target (target not installed)."
+        continue
+      fi
     fi
 
     echo "Building target $target..."
