@@ -31,11 +31,13 @@ cargo test --all-targets
 
 Unit tests cover greeting formatting and hostname normalization. Add new tests when extending behavior.
 
-## Build Scripts
+## Project Scripts
 - `./scripts/check_env.sh` : Verifies Rust tooling and target support.
+- `./scripts/test_all.sh` : Runs `cargo test --all-targets` with any additional flags passed through.
 - `./scripts/build_all.sh` : Builds release binaries for the host and common cross targets, copying artifacts into `dist/<triple>/`.
 
 ```sh
+./scripts/test_all.sh
 ./scripts/build_all.sh
 ```
 
